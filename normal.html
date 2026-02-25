@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Normal Mode Setup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="page-header">
+    <a href="index.html" class="back-link">← Back to Home</a>
+    <div style="font-size:36px; margin-bottom:10px;">⚔️</div>
+    <h1 class="title">Normal Mode</h1>
+    <p class="subtitle">Set up your game — then pass the device.</p>
+  </div>
+
+  <!-- PLAYER COUNT -->
+  <div class="section-label">Players</div>
+  <div class="setup-group">
+    <label>Number of Players</label>
+    <input type="number" id="playerCount" min="3" max="25" placeholder="Enter a number (3–25)" oninput="updatePlayers()">
+  </div>
+
+  <!-- PLAYER NAMES -->
+  <div id="playerInputs" class="player-list"></div>
+
+  <!-- IMPOSTERS -->
+  <div class="section-label">Game Settings</div>
+  <div class="setup-group">
+    <label>Number of Imposters</label>
+    <input type="number" id="imposterCount" value="1" min="1" max="1">
+    <small id="ruleText"></small>
+  </div>
+
+  <!-- TOPIC -->
+  <div class="setup-group">
+    <label>Select Topic</label>
+    <select id="topic"></select>
+  </div>
+
+  <div class="btn-group">
+    <button class="next-btn" onclick="saveSetup()">Continue →</button>
+    <button class="reset-btn" onclick="resetGame()">Reset</button>
+  </div>
+
+</div>
+
+<script>
+/* TOPICS */
+const topics = {
+  Food:[], Countries:[], Sports:[], Vehicles:[],
+  Space:[], Animals:[], Movies:[], Jobs:[],
+  Places:[], Technology:[], Fruits:[], Brands:[],
+  Clothing:[], Games:[]
+};
+
+const topicSelect = document.getElementById("topic");
+for (let t in topics) {
+  let opt = document.createElement("option");
+  opt.text = t;
+  topicSelect.add(opt);
+}
+
+/* GENERATE NAME INPUTS */
+function updatePlayers() {
+  let count = parseInt(document.getElementById("playerCount").value);
+  let container = document.getElementById("playerInputs");
+  container.innerHTML = "";
+  if (!count || count < 3) return;
+  for (let i = 1; i <= count; i++) {
+    let input = document.createElement("input");
+    input.placeholder = "Player " + i + " name";
+    input.className = "name-input";
+    input.style.animationDelay = (i * 0.04) + "s";
+    container.appendChild(input);
+  }
+  updateImposterLimit(count);
+}
+
+/* IMPOSTER LIMIT RULES */
+function updateImposterLimit(players) {
+  let imp = document.getElementById("imposterCount");
+  let text = document.getElementById("ruleText");
+  let max = 1;
+  if (players > 7) max = 2;
+  if (players > 13) max = 3;
+  if (players > 18) max = 4;
+  imp.max = max;
+  if (parseInt(imp.value) > max) imp.value = max;
+  text.innerHTML = "Max imposters for " + players + " players: " + max;
+}
+
+/* SAVE & GO */
+function saveSetup() {
+  let names = document.querySelectorAll(".name-input");
+  let players = [];
+  names.forEach(n => { if (n.value.trim()) players.push(n.value.trim()); });
+
+  if (players.length < 3) {
+    alert("Please enter at least 3 player names.");
+    return;
+  }
+
+  let impCount = parseInt(document.getElementById("imposterCount").value);
+  let topic = document.getElementById("topic").value;
+
+  // Assign roles
+  let roles = new Array(players.length).fill("normal");
+  let indices = [...Array(players.length).keys()];
+  // Shuffle for imposter selection
+  for (let i = indices.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  for (let i = 0; i < impCount; i++) roles[indices[i]] = "imposter";
+
+  // Pick a word (placeholder — extend with real word lists)
+  const wordBank = {
+    Food:["Pizza","Sushi","Burger","Pasta","Tacos","Ramen","Curry","Sandwich","Pancakes","Steak"],
+    Countries:["Japan","Brazil","Canada","Egypt","Italy","India","France","Mexico","Australia","Germany"],
+    Sports:["Football","Tennis","Swimming","Basketball","Cricket","Volleyball","Hockey","Golf","Boxing","Cycling"],
+    Vehicles:["Motorcycle","Helicopter","Submarine","Bicycle","Ambulance","Rocket","Tractor","Ferry","Jet","Hovercraft"],
+    Space:["Black Hole","Meteor","Satellite","Nebula","Galaxy","Comet","Asteroid","Telescope","Rocket","Astronaut"],
+    Animals:["Elephant","Penguin","Crocodile","Flamingo","Octopus","Cheetah","Platypus","Gorilla","Chameleon","Narwhal"],
+    Movies:["Thriller","Comedy","Horror","Documentary","Animation","Western","Sci-Fi","Musical","Drama","Action"],
+    Jobs:["Surgeon","Astronaut","Chef","Architect","Detective","Pilot","Journalist","Firefighter","Lawyer","Engineer"],
+    Places:["Library","Airport","Stadium","Hospital","Museum","Lighthouse","Volcano","Waterfall","Cave","Desert"],
+    Technology:["Smartphone","Laptop","Drone","Robot","Satellite","Microchip","Keyboard","Camera","Headphones","Printer"],
+    Fruits:["Mango","Pineapple","Strawberry","Watermelon","Kiwi","Papaya","Blueberry","Pomegranate","Lychee","Dragonfruit"],
+    Brands:["Nike","Apple","Tesla","IKEA","Google","Adidas","Amazon","Samsung","Sony","Lego"],
+    Clothing:["Hoodie","Trenchcoat","Sneakers","Scarf","Blazer","Overalls","Kimono","Sari","Wetsuit","Tuxedo"],
+    Games:["Chess","Poker","Monopoly","Scrabble","Jenga","Charades","Darts","Bowling","Badminton","Archery"]
+  };
+
+  let words = wordBank[topic] || ["Mystery"];
+  let word = words[Math.floor(Math.random() * words.length)];
+
+  let data = { players, roles, word, topic, mode: "normal" };
+  localStorage.setItem("gameData", JSON.stringify(data));
+  window.location.href = "normal_game.html";
+}
+
+function resetGame() {
+  localStorage.removeItem("gameData");
+  localStorage.removeItem("imposterGame");
+  location.reload();
+}
+</script>
+</body>
+</html>

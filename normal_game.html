@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reveal Roles</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <div style="text-align:center; margin-bottom:20px;">
+    <div style="font-size:36px; margin-bottom:8px;">🤫</div>
+    <h1 class="title">Reveal Roles</h1>
+    <p class="subtitle">Pass the device. Tap your name privately.</p>
+  </div>
+
+  <div class="info-strip" id="infoStrip"></div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 / 0 revealed</div>
+
+  <div class="section-label">Players</div>
+  <div id="playerGrid" class="player-grid"></div>
+
+  <div id="endButtons" class="end-buttons" style="display:none;">
+    <button class="next-btn" onclick="showInvigilator()">👁️ Invigilator View</button>
+    <button class="next-btn" onclick="goNext()">Next →</button>
+  </div>
+</div>
+
+<!-- REVEAL MODAL -->
+<div id="revealModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">✕</span>
+    <div style="font-size:32px; margin-bottom:8px;">🤫</div>
+    <h2 id="modalPlayer"></h2>
+    <p id="modalTopic" style="margin-bottom:20px;"></p>
+
+    <div id="hiddenContent">
+      <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">Make sure nobody else can see the screen.</p>
+      <button class="next-btn" onclick="revealWord()" style="width:100%;">👁️ Reveal My Word</button>
+    </div>
+
+    <div id="wordContent" style="display:none;">
+      <div class="word-reveal" id="wordRevealBox">
+        <div class="role-label">Your Word</div>
+        <div class="word-text" id="wordText"></div>
+      </div>
+      <button class="reset-btn" onclick="closeModal()" style="width:100%; margin-top:8px;">Done — Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVIGILATOR MODAL -->
+<div id="invigilatorModal" class="modal">
+  <div class="modal-content" style="width:500px;">
+    <span class="close" onclick="closeInvigilator()">✕</span>
+    <div style="font-size:32px; margin-bottom:8px;">👁️</div>
+    <h2>Invigilator View</h2>
+    <p style="margin-bottom:20px;">Moderator only — do not show players.</p>
+    <div id="roleList"></div>
+    <button class="reset-btn" onclick="closeInvigilator()" style="width:100%; margin-top:4px;">Close</button>
+  </div>
+</div>
+
+<script>
+const data = JSON.parse(localStorage.getItem("gameData"));
+const players = data.players;
+const roles   = data.roles;
+const word    = data.word;
+const topic   = data.topic;
+
+let revealed = new Array(players.length).fill(false);
+let currentIndex = null;
+
+// Info strip
+document.getElementById("infoStrip").innerHTML =
+  `<div class="info-chip">Topic: <span>${topic}</span></div>
+   <div class="info-chip">Players: <span>${players.length}</span></div>`;
+
+// Build grid
+const grid = document.getElementById("playerGrid");
+players.forEach((name, index) => {
+  let card = document.createElement("div");
+  card.className = "player-card";
+  card.id = "card-" + index;
+  card.innerHTML = `<span>${name}</span>`;
+  card.onclick = () => openReveal(index);
+  grid.appendChild(card);
+});
+
+updateProgress();
+
+function updateProgress() {
+  let done = revealed.filter(Boolean).length;
+  let pct  = players.length > 0 ? Math.round((done / players.length) * 100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressLabel").textContent = done + " / " + players.length + " revealed";
+}
+
+function openReveal(i) {
+  if (revealed[i]) return; // already done
+  currentIndex = i;
+  document.getElementById("modalPlayer").textContent = players[i];
+  document.getElementById("modalTopic").textContent  = "Topic: " + topic;
+  document.getElementById("hiddenContent").style.display = "block";
+  document.getElementById("wordContent").style.display   = "none";
+  document.getElementById("revealModal").classList.add("active");
+}
+
+function revealWord() {
+  let role = roles[currentIndex];
+  let box  = document.getElementById("wordRevealBox");
+  box.className = "word-reveal";
+
+  if (role === "imposter") {
+    document.getElementById("wordText").textContent = "IMPOSTER 🔴";
+    box.classList.add("imposter");
+    document.querySelector("#wordRevealBox .role-label").textContent = "You are the Imposter!";
+  } else {
+    document.getElementById("wordText").textContent = word;
+    box.classList.add("safe");
+    document.querySelector("#wordRevealBox .role-label").textContent = "Your Secret Word";
+  }
+
+  document.getElementById("hiddenContent").style.display = "none";
+  document.getElementById("wordContent").style.display   = "block";
+
+  revealed[currentIndex] = true;
+  document.getElementById("card-" + currentIndex).classList.add("revealed");
+  document.getElementById("card-" + currentIndex).onclick = null;
+  updateProgress();
+  checkAllRevealed();
+}
+
+function closeModal() {
+  document.getElementById("revealModal").classList.remove("active");
+}
+
+function checkAllRevealed() {
+  if (revealed.every(v => v)) {
+    document.getElementById("endButtons").style.display = "flex";
+  }
+}
+
+function showInvigilator() {
+  let list = document.getElementById("roleList");
+  list.innerHTML = "";
+  players.forEach((p, i) => {
+    let r = roles[i];
+    let badge = r === "imposter" ? "badge-imposter" : "badge-normal";
+    let label = r.charAt(0).toUpperCase() + r.slice(1);
+    list.innerHTML += `
+      <div class="role-card">
+        <span>${p}</span>
+        <span class="role-badge ${badge}">${label}</span>
+      </div>`;
+  });
+  list.innerHTML += `<div class="role-card" style="margin-top:12px; justify-content:center;">
+    <span style="color:var(--text-light); font-size:14px;">Word: <strong style="color:var(--text);">${word}</strong></span>
+  </div>`;
+  document.getElementById("invigilatorModal").classList.add("active");
+}
+
+function closeInvigilator() {
+  document.getElementById("invigilatorModal").classList.remove("active");
+}
+
+function goNext() {
+  window.location.href = "round_start.html";
+}
+</script>
+</body>
+</html>

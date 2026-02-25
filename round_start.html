@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Round Start</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container" style="text-align:center;">
+  <div style="font-size:42px; margin-bottom:12px;">🎮</div>
+  <h1 class="title">Round Start</h1>
+  <p class="subtitle">Discussion time — describe the word without saying it!</p>
+
+  <div class="divider"></div>
+
+  <div class="round-box">
+    <div style="font-size:13px; font-weight:800; letter-spacing:0.8px; text-transform:uppercase; color:var(--text-light); margin-bottom:10px;">Starting Player</div>
+    <h2 id="starter" style="margin-bottom:6px;"></h2>
+    <p style="font-size:13px; color:var(--text-mid);">was randomly selected to go first</p>
+
+    <div class="divider"></div>
+
+    <div style="font-size:13px; font-weight:800; letter-spacing:0.8px; text-transform:uppercase; color:var(--text-light); margin-bottom:10px;">Turn Order</div>
+    <div id="directionBadge" style="
+      display:inline-block;
+      padding:8px 22px;
+      border-radius:20px;
+      background:var(--card2);
+      border:1.5px solid var(--primary-light);
+      font-weight:800;
+      font-size:15px;
+      color:var(--accent);
+      margin-bottom:4px;">
+    </div>
+
+    <p class="round-text">
+      Describe the word one by one.<br>
+      <strong>Do NOT say the word directly.</strong><br>
+      After discussion — vote for who you think is the Imposter!
+    </p>
+  </div>
+
+  <div class="btn-group" style="margin-top:28px;">
+    <button class="next-btn" onclick="goToResults()">End Round &amp; Reveal</button>
+  </div>
+
+  <p style="margin-top:14px; font-size:12px; color:var(--text-light); font-weight:600;">
+    Press when voting is complete
+  </p>
+</div>
+
+<script>
+const data = JSON.parse(localStorage.getItem("gameData"));
+const players = data.players;
+const roles   = data.roles;
+
+// Only non-imposters can start
+let normalPlayers = players.filter((p, i) => roles[i] !== "imposter");
+const starter = normalPlayers[Math.floor(Math.random() * normalPlayers.length)];
+const directions = ["🔁 Clockwise", "🔄 Anti-Clockwise"];
+const dir = directions[Math.floor(Math.random() * 2)];
+
+document.getElementById("starter").textContent = "👤 " + starter;
+document.getElementById("directionBadge").textContent = dir;
+
+function goToResults() {
+  window.location.href = "result.html";
+}
+</script>
+</body>
+</html>

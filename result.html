@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Results</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container" style="text-align:center;">
+  <div style="font-size:42px; margin-bottom:12px;">🏁</div>
+  <h1 class="title">Game Results</h1>
+  <p class="subtitle">The truth is revealed.</p>
+
+  <div class="info-strip" id="infoStrip"></div>
+
+  <div class="divider"></div>
+
+  <div class="section-label" style="text-align:left;">All Roles</div>
+  <div id="resultList"></div>
+
+  <div class="divider"></div>
+
+  <div class="btn-group" style="margin-top:8px;">
+    <button class="next-btn" onclick="restartGame()">🔄 New Game</button>
+  </div>
+</div>
+
+<script>
+const data = JSON.parse(localStorage.getItem("gameData"));
+const players        = data.players;
+const roles          = data.roles;
+const word           = data.word;
+const topic          = data.topic;
+const detectiveIndex = data.detectiveIndex !== undefined ? data.detectiveIndex : -1;
+const mode           = data.mode || "normal";
+
+document.getElementById("infoStrip").innerHTML =
+  `<div class="info-chip">Topic: <span>${topic}</span></div>
+   <div class="info-chip">Word: <span>${word}</span></div>`;
+
+const list = document.getElementById("resultList");
+players.forEach((p, i) => {
+  let r = roles[i];
+  let isDetective = i === detectiveIndex;
+  let badgeClass, label;
+
+  if (r === "imposter") {
+    badgeClass = "badge-imposter"; label = "Imposter 🔴";
+  } else if (r === "jester") {
+    badgeClass = "badge-jester"; label = "Jester 🃏";
+  } else if (isDetective) {
+    badgeClass = "badge-detective"; label = "Detective 🔍";
+  } else {
+    badgeClass = "badge-normal"; label = "Normal ✅";
+  }
+
+  list.innerHTML += `
+    <div class="role-card" style="animation-delay:${i * 0.06}s">
+      <span style="font-weight:800;">${p}</span>
+      <span class="role-badge ${badgeClass}">${label}</span>
+    </div>`;
+});
+
+function restartGame() {
+  localStorage.clear();
+  window.location.href = "index.html";
+}
+</script>
+</body>
+</html>

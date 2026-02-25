@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Imposter Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div style="text-align:center; margin-bottom:0;">
+    <div style="font-size:52px; margin-bottom:12px;">🕵️</div>
+    <h1 class="title">Imposter Game</h1>
+    <p class="description">
+      A deduction game where players describe a secret word —
+      while one among you knows nothing. Find the imposter before it's too late.
+    </p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="buttons">
+    <a href="normal.html" class="mode-btn">⚔️ Normal Mode</a>
+    <a href="roles_mode.html" class="mode-btn">🎭 Roles Mode</a>
+  </div>
+
+  <div style="text-align:center; margin-top:4px;">
+    <button class="rules-btn" onclick="openRules()">📖 How to Play</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="info-strip">
+    <div class="info-chip">3–25 Players</div>
+    <div class="info-chip">No app needed</div>
+    <div class="info-chip">14 Topics</div>
+  </div>
+
+  <footer class="footer">
+    <p>Made by Adhithyan</p>
+    <div class="links">
+      <a href="https://github.com/adhithyan1306" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/adhithyan-saji-1a179932a/" target="_blank">LinkedIn</a>
+    </div>
+  </footer>
+
+</div>
+
+<!-- RULES MODAL -->
+<div id="rulesModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeRules()">✕</span>
+    <div style="font-size:36px; margin-bottom:10px;">📖</div>
+    <h2>How to Play</h2>
+    <div class="divider"></div>
+
+    <div style="text-align:left;">
+      <p style="font-weight:800; color:var(--text); margin-bottom:8px;">⚔️ Normal Mode</p>
+      <ul>
+        <li>Everyone gets a secret word — except the imposter.</li>
+        <li>The imposter only sees the topic, not the actual word.</li>
+        <li>Players describe the word without saying it directly.</li>
+        <li>Vote to find and eliminate the imposter!</li>
+      </ul>
+
+      <p style="font-weight:800; color:var(--text); margin: 16px 0 8px;">🎭 Roles Mode</p>
+      <ul>
+        <li>Adds special roles: <strong>Detective</strong> &amp; <strong>Jester</strong>.</li>
+        <li>The <strong>Detective</strong> can secretly scan one random player.</li>
+        <li>The <strong>Jester</strong> wins if they get voted out — beware!</li>
+        <li>Others don't know who has special roles.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openRules() { document.getElementById("rulesModal").classList.add("active"); }
+  function closeRules() { document.getElementById("rulesModal").classList.remove("active"); }
+  document.getElementById("rulesModal").addEventListener("click", function(e) {
+    if (e.target === this) closeRules();
+  });
+</script>
+</body>
+</html>
